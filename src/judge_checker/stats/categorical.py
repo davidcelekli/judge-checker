@@ -172,11 +172,12 @@ def kappa_standard_error_table(table: ArrayLike, weights: ArrayLike | None = Non
     """Large-sample standard error of (weighted) kappa for one ``k x k`` table.
 
     The Fleiss, Cohen & Everitt (1969) estimator, as in the weighted branch of
-    ``statsmodels.stats.inter_rater.cohens_kappa``. With agreement weights ``a = 1 - w``,
-    row term ``sum_j c_j a_ij`` and column term ``sum_i r_i a_ij``,
-    ``var = (sum p_ij (a_ij - (row_i + col_j)(1 - kappa))^2 - (kappa - p_ae (1 - kappa))^2)
-    / ((1 - p_ae)^2 n)`` where ``p_ae = sum a_ij r_i c_j``. Returns ``nan`` when kappa is
-    undefined.
+    ``statsmodels.stats.inter_rater.cohens_kappa``. For disagreement weights ``w``, let
+    ``O = sum p_ij w_ij`` and ``E = sum r_i c_j w_ij`` be observed and expected
+    disagreement. With ``row_i = sum_j c_j w_ij`` and ``col_j = sum_i r_i w_ij``, the
+    centred form of the variance is
+    ``sum p_ij ((O/E) (row_i + col_j) - w_ij - O)^2 / (n E^2)``.
+    Returns ``nan`` when kappa is undefined.
 
     References
     ----------
@@ -190,19 +191,20 @@ def kappa_standard_error_table(table: ArrayLike, weights: ArrayLike | None = Non
     """
     t = np.asarray(table, dtype=np.float64)
     w = _disagreement(weights, t.shape[-1])
-    kappa = float(kappa_statistic(t, w))
     n = float(t.sum())
-    if n == 0 or np.isnan(kappa):
+    if n <= 0:
         return float("nan")
     p = t / n
     r, c = p.sum(axis=1), p.sum(axis=0)
-    a = 1.0 - w
-    row = (c[None, :] * a).sum(axis=1)
-    col = (r[:, None] * a).sum(axis=0)
-    p_ae = float((a * r[:, None] * c[None, :]).sum())
-    term = float((p * (a - (row[:, None] + col[None, :]) * (1 - kappa)) ** 2).sum())
-    var = (term - (kappa - p_ae * (1 - kappa)) ** 2) / ((1 - p_ae) ** 2 * n)
-    return float(np.sqrt(max(var, 0.0)))
+    row = (c[None, :] * w).sum(axis=1)
+    col = (r[:, None] * w).sum(axis=0)
+    expected = float((r * row).sum())
+    if expected <= 0:
+        return float("nan")
+    observed = float((p * w).sum())
+    # Centre before squaring to avoid subtracting nearly equal moments on sparse scales.
+    centred = (observed / expected) * (row[:, None] + col[None, :]) - w - observed
+    return float(np.sqrt((p * (centred / expected) ** 2).sum() / n))
 
 
 def krippendorff_alpha_from_tables(

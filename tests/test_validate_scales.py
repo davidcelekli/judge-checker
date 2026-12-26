@@ -1,6 +1,7 @@
 import json
 import math
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 import pytest
@@ -59,6 +60,24 @@ def test_ordinal_levels_declared_and_inferred(tmp_path: Path) -> None:
     assert validate(labels, verdicts, scale="ordinal").agreement.levels == ["1", "2", "3"]  # type: ignore[union-attr]
     wide = validate(labels, verdicts, scale="ordinal", levels=(1, 5)).agreement
     assert wide.levels == ["1", "2", "3", "4", "5"]  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize("highest", [1, 100])
+def test_weighted_kappa_interval_with_unused_levels(tmp_path: Path, highest: int) -> None:
+    # For [[n - 2, 1], [1, 0]], each rater uses 1 once, on different items.
+    # Kappa = -1/(n - 1). The Fleiss-Cohen-Everitt variance simplifies to
+    # n(n - 2)/(2(n - 1)^4), independent of the common weight on both errors.
+    n = 290
+    files = write_scores(tmp_path, [0] * (n - 1) + [1], [0] * (n - 2) + [1, 0])
+    card = validate(*files, scale="ordinal", levels=(0, highest), bootstrap=0)
+    estimate = card.agreement.weighted_kappa  # type: ignore[union-attr]
+    assert estimate is not None
+    kappa = -1 / (n - 1)
+    se = math.sqrt(n * (n - 2) / (2 * (n - 1) ** 4))
+    margin = NormalDist().inv_cdf(0.975) * se
+    assert estimate.value == pytest.approx(kappa)
+    assert estimate.ci_low == pytest.approx(kappa - margin)
+    assert estimate.ci_high == pytest.approx(kappa + margin)
 
 
 def test_judge_outside_declared_levels_names_the_value(tmp_path: Path) -> None:
