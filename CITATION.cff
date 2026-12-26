@@ -12,6 +12,7 @@ authors:
   - given-names: Moshood
     family-names: Adekunjo
 version: "0.5.1"
+doi: 10.5281/zenodo.25670838
 date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/Ade-Adeleke/judge-checker"

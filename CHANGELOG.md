@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The README and `CITATION.cff` give judge-checker's Zenodo DOI, `10.5281/zenodo.25670838`, which always
+  points to the latest release.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added
