@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-26
+
 ### Added
 
 - `CITATION.cff`, so GitHub shows "Cite this repository" and Zenodo can archive each release
@@ -14,10 +16,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- Fix weighted kappa confidence intervals that could shrink to a single point when
-  ratings occupy a narrow part of a larger ordinal scale. Contributed by @labudoge.
-- Exclude annotators with undefined human kappa from `judge_like_for_like` in both the
-  point estimate and each bootstrap resample. Contributed by @Lazarus-coder.
+- Weighted kappa's confidence interval no longer shrinks to a single point when the ratings
+  use only a narrow part of a wide ordinal scale (for example 0 and 1 on a 0 to 100 scale).
+  The variance is the same Fleiss, Cohen and Everitt formula, computed without the rounding
+  error that removed it. Cards on such scales now show wider, correct intervals, so a badge
+  colour can change. Contributed by @labudoge.
+- The judge's like-for-like kappa (`judge_like_for_like`) now leaves out an annotator whose
+  own kappa against the others is undefined, as the human ceiling already did, in the estimate
+  and in every bootstrap resample. Contributed by @Lazarus-coder.
 
 ## [0.5.0] - 2026-12-25
 
