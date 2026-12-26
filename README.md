@@ -1,5 +1,7 @@
 # judge-checker
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25670838.svg)](https://doi.org/10.5281/zenodo.25670838)
+
 **Check whether your LLM judge can be trusted, and correct the scores it produces.**
 
 Every eval tool asks an LLM for a score. judge-checker tells you whether to believe it.
@@ -701,7 +703,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If you use judge-checker in a paper or report, please cite it. GitHub's "Cite this repository"
 button gives APA and BibTeX from [CITATION.cff](CITATION.cff), which also names the version you
-used.
+used. Each release is archived on Zenodo: the DOI
+[10.5281/zenodo.25670838](https://doi.org/10.5281/zenodo.25670838) always points to the latest version, and each
+version's own DOI is listed on that page.
 
 ## Contributors
 
