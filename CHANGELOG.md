@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Fix weighted kappa confidence intervals that could shrink to a single point when
+  ratings occupy a narrow part of a larger ordinal scale. Contributed by @labudoge.
 - Exclude annotators with undefined human kappa from `judge_like_for_like` in both the
   point estimate and each bootstrap resample. Contributed by @Lazarus-coder.
 
